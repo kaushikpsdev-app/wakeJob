@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NextStep India | Linked IDs & Profiles Portal</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    .linked-id-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      color: #fbbf24;
+      border: 1.5px solid #f59e0b;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .linked-id-chip:hover {
+      background: #1e3a8a;
+      transform: translateY(-1px);
+    }
+    .linked-company-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #93c5fd;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+    .linked-company-pill:hover {
+      background: #dbeafe;
+    }
+    .id-inspector-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin: 12px 0;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #1e293b;
+    }
+    .linked-nav-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .linked-nav-row button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand-wrap">
+      <img src="icon.png" alt="NextStep India Logo" class="nav-logo" />
+      <div class="logo">NextStep<span>India</span></div>
+    </div>
+    <nav>
+      <button class="nav-btn active" id="navJobs" onclick="switchTab('jobs')">21 Companies & IDs</button>
+      <button class="nav-btn" id="navCandidates" onclick="switchTab('candidates')">Talent Profiles (8+)</button>
+      <button class="nav-btn" id="navRegister" onclick="switchTab('register')">Student / Employee Profile</button>
+      <button id="installAppBtn" class="install-btn" style="display:none;">Install App</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-logo-box">
+      <img src="icon.png" alt="NextStep India" class="hero-logo" />
+    </div>
+    <h1>Launch Your Career: Linked Company & Candidate IDs</h1>
+    <p>Click any Company ID (COMP-01 to COMP-21) or Candidate ID (CAND-101+) to view linked details inside this app</p>
+  </section>
+
+  <!-- TAB 1: 21 REAL COMPANIES WITH LINKED IDs -->
+  <main id="jobsSection" class="container">
+    <div class="section-header">
+      <h2>Active Vacancies Across 21 Companies (Click Any ID)</h2>
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterJobs('All', this)">All (21)</button>
+        <button class="filter-btn" onclick="filterJobs('Internship', this)">College Internships</button>
+        <button class="filter-btn" onclick="filterJobs('Fresher Job', this)">Fresher & Employee Jobs</button>
+      </div>
+    </div>
+    <div id="companyGrid" class="grid"></div>
+  </main>
+
+  <!-- TAB 2: TALENT PROFILES WITH LINKED IDs -->
+  <main id="candidatesSection" class="container" style="display:none;">
+    <div class="profile-top-banner">
+      <img src="icon.png" alt="NextStep Verified Talent" class="profile-top-logo" />
+      <div>
+        <h2>Verified Student & Employee Talent Pool (Linked IDs)</h2>
+        <p class="subtitle">Click any Candidate ID or Linked Company ID to inspect full linked records without leaving the app.</p>
+      </div>
+    </div>
+    <div class="filters" style="margin-bottom: 1.25rem;">
+      <button class="filter-btn cand-filter active" onclick="filterCandidates('All', this)">All Profiles</button>
+      <button class="filter-btn cand-filter" onclick="filterCandidates('College Student / Fresher', this)">Students / Freshers</button>
+      <button class="filter-btn cand-filter" onclick="filterCandidates('Experienced Employee', this)">Employees</button>
+    </div>
+    <div id="candidateGrid" class="grid"></div>
+  </main>
+
+  <!-- TAB 3: STUDENT / EMPLOYEE PROFILE QUESTIONNAIRE -->
+  <main id="registerSection" class="container" style="display:none;">
+    <div class="form-card">
+      <div class="form-profile-header">
+        <img src="icon.png" alt="NextStep Profile" class="form-top-logo" />
+        <div>
+          <h2>Student / Employee Profile Questionnaire</h2>
+          <p>Answer the 6 questions below to generate your linked Candidate ID and save to the database.</p>
+        </div>
+      </div>
+
+      <form id="studentForm" onsubmit="handleStudentSubmit(event)">
+        <div class="question-block">
+          <span class="q-badge">Question 1 of 6</span>
+          <label class="q-title">Who are you applying as? *</label>
+          <div class="role-toggle">
+            <label class="role-option">
+              <input type="radio" name="applicantCategory" value="College Student / Fresher" checked onchange="toggleProfileFields()" />
+              <span>College Student / Fresher</span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="applicantCategory" value="Experienced Employee" onchange="toggleProfileFields()" />
+              <span>Experienced Employee</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <span class="q-badge">Question 2 of 6</span>
+          <label class="q-title">Personal & Contact Details *</label>
+          <div class="form-row">
+            <div><label>Full Name *</label><input type="text" id="custName" placeholder="e.g., Karthik Subramanian" required /></div>
+            <div><label>Date of Birth *</label><input type="date" id="dob" required /></div>
+          </div>
+          <div class="form-row">
+            <div><label>Mobile Number *</label><input type="tel" id="phone" placeholder="e.g., +91 98401 23456" required /></div>
+            <div><label>Email Address *</label><input type="email" id="email" placeholder="e.g., karthik@gmail.com" required /></div>
+          </div>
+          <label>Current City & Preferred Work Location *</label>
+          <input type="text" id="cityLocation" placeholder="e.g., Chennai / Bengaluru / Remote" required />
+        </div>
+
+        <div class="question-block">
+          <span class="q-badge">Question 3 of 6</span>
+          <label class="q-title" id="eduWorkTitle">Education & College Details *</label>
+          <div id="studentFields">
+            <label>College / University Name *</label>
+            <input type="text" id="collegeName" placeholder="e.g., Anna University / SRM Institute of Science & Tech" required />
+            <div class="form-row">
+              <div><label>Degree & Department *</label><input type="text" id="degree" placeholder="e.g., B.E. CSE / B.Tech IT" required /></div>
+              <div><label>Passing Year & CGPA/% *</label><input type="text" id="cgpa" placeholder="e.g., 2027 Batch • 8.4 CGPA" required /></div>
+            </div>
+          </div>
+          <div id="employeeFields" style="display:none;">
+            <label>Current / Previous Company Name *</label>
+            <input type="text" id="prevCompany" placeholder="e.g., Infosys / Zoho / ABC Tech Solutions" />
+            <div class="form-row">
+              <div><label>Current Designation & Experience *</label><input type="text" id="expYears" placeholder="e.g., Software Developer • 2.5 Years" /></div>
+              <div><label>Highest Qualification & Notice Period *</label><input type="text" id="noticePeriod" placeholder="e.g., B.E. CSE • 15 Days Notice" /></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="question-block">
+          <span class="q-badge">Question 4 of 6</span>
+          <label class="q-title">What are you looking for? *</label>
+          <div class="form-row">
+            <div>
+              <label>Applying Purpose *</label>
+              <select id="purpose" required>
+                <option value="College Internship">College Internship (Part-Time / Summer)</option>
+                <option value="Fresher Full-Time Job">Fresher Full-Time Job</option>
+                <option value="Final Year Project + Internship">Final Year Project + Internship</option>
+                <option value="Experienced Full-Time Role">Experienced Full-Time Role</option>
+              </select>
+            </div>
+            <div><label>Available Joining Date *</label><input type="date" id="availDate" required /></div>
+          </div>
+          <label>Preferred Target Company ID (From 21 Companies) *</label>
+          <select id="targetCompany" required>
+            <option value="COMP-ALL - All 21 Companies">COMP-ALL - All 21 Companies (Open to Best Match)</option>
+          </select>
+        </div>
+
+        <div class="question-block">
+          <span class="q-badge">Question 5 of 6</span>
+          <label class="q-title">Your Technical Skills, Projects & Summary *</label>
+          <label>Top Technical / Professional Skills *</label>
+          <input type="text" id="skillsList" placeholder="e.g., Python, React, SQL, Java, Communication" required />
+          <label>Key Project / Work Achievement & Career Objective *</label>
+          <textarea id="whatWant" rows="3" placeholder="Briefly describe your best project, internship experience, or work responsibilities..." required></textarea>
+        </div>
+
+        <div class="rec-card">
+          <div class="rec-header">
+            <span class="rec-badge">Question 6 of 6 • BOOST PROFILE</span>
+            <h3>Activate Priority Recommendation</h3>
+          </div>
+          <p>Get a <strong>Verified Priority Recommendation Badge</strong> on your profile so HR recruiters from all 21 companies view your biodata first.</p>
+          <div class="gst-breakdown">
+            <div class="gst-row"><span>Profile Recommendation Fee:</span><span>₹20.00</span></div>
+            <div class="gst-row"><span>GST (18%):</span><span>₹3.60</span></div>
+            <div class="gst-row total"><span>Total Payable:</span><span>₹23.60</span></div>
+          </div>
+          <input type="hidden" id="recActivated" value="false" />
+          <button type="button" id="tapPayTriggerBtn" class="tap-pay-btn" onclick="openTapToPayModal()">Tap to Pay ₹23.60 (₹20 + GST) via GPay / UPI</button>
+          <div id="recActiveStatus" class="rec-active-banner" style="display:none;">Priority Recommendation Activated! (Payment Confirmed)</div>
+        </div>
+
+        <button type="submit" class="primary-btn submit-main">Submit Profile & Save to Database</button>
+      </form>
+      <div id="formSuccess" class="success-banner" style="display:none;"></div>
+    </div>
+  </main>
+
+  <!-- IN-APP LINKED ID VIEWER MODAL (NEVER OPENS EXTERNAL PAGES) -->
+  <div id="idViewerModal" class="modal" style="display:none;">
+    <div class="modal-content" style="max-width: 480px;">
+      <span class="close-btn" onclick="closeIdModal()">&times;</span>
+      <div class="pay-merchant-header">
+        <img src="icon.png" alt="NextStep Linked ID" class="modal-top-logo" />
+        <div>
+          <h3 id="idModalTitle">Linked ID Details</h3>
+          <span class="verified-merchant" id="idModalSub">Verified Internal Record</span>
+        </div>
+      </div>
+      <div id="idModalBody" class="id-inspector-box"></div>
+      <div id="idModalActions" class="linked-nav-row"></div>
+    </div>
+  </div>
+
+  <!-- CLEAN TAP TO PAY MODAL -->
+  <div id="paymentModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <div class="pay-merchant-header">
+        <img src="icon.png" alt="NextStep Merchant" class="modal-top-logo" />
+        <div>
+          <h3>Kaushik psdev</h3>
+          <span class="verified-merchant">Verified UPI Merchant • NextStep India</span>
+        </div>
+      </div>
+      <div class="bill-box">
+        <div class="bill-line"><span>Recommendation Activation</span><span>₹20.00</span></div>
+        <div class="bill-line"><span>GST (18%)</span><span>₹3.60</span></div>
+        <div class="bill-line grand"><span>Total to Pay</span><span>₹23.60</span></div>
+      </div>
+      <a id="gpayTapLink" href="#" onclick="handleTapClick()" class="gpay-tap-button">
+        <span class="gpay-icon">G</span> Tap to Pay ₹23.60 with GPay / UPI
+      </a>
+      <div class="qr-section">
+        <p class="scan-label">Or scan QR with any UPI app</p>
+        <img id="dynamicQrImg" src="" alt="Scan to Pay ₹23.60" class="qr-img" />
+      </div>
+      <div id="confirmStep" class="confirm-step">
+        <button type="button" onclick="confirmTapPayment()" class="confirm-paid-btn">I Have Completed the ₹23.60 Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MERCHANT_UPI = "kaushikpsdev@okhdfcbank";
+    const MERCHANT_NAME = "Kaushik psdev";
+    const TOTAL_PAYABLE = "23.60";
+
+    const companies = [
+      { companyId: "COMP-01", company: "TCS (Tata Consultancy Services)", role: "Graduate Trainee & Software Intern", type: "Fresher Job", location: "Chennai / Pan India", stipend: "₹3.6 LPA", skills: "Java, Python, SQL" },
+      { companyId: "COMP-02", company: "Zoho Corporation", role: "Web Development Summer Intern", type: "Internship", location: "Chennai (Estancia)", stipend: "₹15,000 / month", skills: "HTML, CSS, JS, C++" },
+      { companyId: "COMP-03", company: "Infosys", role: "Systems Engineer Fresher", type: "Fresher Job", location: "Bengaluru / Chennai", stipend: "₹3.6 LPA", skills: "Python, DBMS, OOPS" },
+      { companyId: "COMP-04", company: "Freshworks", role: "Frontend UI/UX Intern", type: "Internship", location: "Chennai", stipend: "₹20,000 / month", skills: "React, Figma, CSS" },
+      { companyId: "COMP-05", company: "Wipro", role: "Project Engineer (2026-27 Batch)", type: "Fresher Job", location: "Chennai / Hyderabad", stipend: "₹3.5 LPA", skills: "Java, Cloud Basics" },
+      { companyId: "COMP-06", company: "HCLTech", role: "Cloud & Networking Intern", type: "Internship", location: "Chennai (Navalur)", stipend: "₹12,000 / month", skills: "Linux, AWS, Networking" },
+      { companyId: "COMP-07", company: "Cognizant", role: "Programmer Analyst Trainee", type: "Fresher Job", location: "Chennai / Coimbatore", stipend: "₹4.0 LPA", skills: "C#, .NET, SQL" },
+      { companyId: "COMP-08", company: "Accenture India", role: "Associate Software Engineer", type: "Fresher Job", location: "Bengaluru / Chennai", stipend: "₹4.5 LPA", skills: "Full Stack, Agile" },
+      { companyId: "COMP-09", company: "Capgemini", role: "Data Analytics College Intern", type: "Internship", location: "Mumbai / Chennai", stipend: "₹14,000 / month", skills: "Excel, PowerBI, Python" },
+      { companyId: "COMP-10", company: "Tech Mahindra", role: "Junior QA & Testing Engineer", type: "Fresher Job", location: "Chennai / Pune", stipend: "₹3.25 LPA", skills: "Selenium, Manual Testing" },
+      { companyId: "COMP-11", company: "LTIMindtree", role: "Graduate Engineer Trainee", type: "Fresher Job", location: "Chennai / Mumbai", stipend: "₹4.0 LPA", skills: "Java, Spring Boot" },
+      { companyId: "COMP-12", company: "Paytm", role: "Android & FinTech Intern", type: "Internship", location: "Noida / Remote", stipend: "₹18,000 / month", skills: "Kotlin, REST APIs" },
+      { companyId: "COMP-13", company: "Razorpay", role: "Backend API Developer Intern", type: "Internship", location: "Bengaluru / Remote", stipend: "₹25,000 / month", skills: "Node.js, Go, SQL" },
+      { companyId: "COMP-14", company: "Swiggy", role: "Operations & Data Intern", type: "Internship", location: "Chennai / Bengaluru", stipend: "₹15,000 / month", skills: "SQL, Python, Analytics" },
+      { companyId: "COMP-15", company: "Zomato", role: "Product Support & Growth Fresher", type: "Fresher Job", location: "Gurugram / Remote", stipend: "₹4.2 LPA", skills: "Communication, SQL" },
+      { companyId: "COMP-16", company: "Flipkart", role: "Supply Chain & Tech Intern", type: "Internship", location: "Bengaluru", stipend: "₹22,000 / month", skills: "Python, Data Structures" },
+      { companyId: "COMP-17", company: "Reliance Jio", role: "5G Network & App Dev Trainee", type: "Fresher Job", location: "Navi Mumbai / Chennai", stipend: "₹3.8 LPA", skills: "Android, Networking" },
+      { companyId: "COMP-18", company: "Adani Digital Labs", role: "Junior Web Portal Developer", type: "Fresher Job", location: "Ahmedabad / Remote", stipend: "₹4.5 LPA", skills: "React, Node.js" },
+      { companyId: "COMP-19", company: "Ashok Leyland", role: "Embedded Systems & IT Intern", type: "Internship", location: "Chennai (Ennore)", stipend: "₹12,500 / month", skills: "C, IoT, Python" },
+      { companyId: "COMP-20", company: "TVS Motor Company", role: "Software & EV Diagnostics Intern", type: "Internship", location: "Hosur / Chennai", stipend: "₹14,000 / month", skills: "MATLAB, Python, C++" },
+      { companyId: "COMP-21", company: "Larsen & Toubro (L&T)", role: "Digital Engineering Fresher", type: "Fresher Job", location: "Chennai (Manapakkam)", stipend: "₹4.0 LPA", skills: "AutoCAD, Python, SQL" }
+    ];
+
+    const fallbackCandidates = [
+      { id: "CAND-101", targetCompanyId: "COMP-02", category: "College Student / Fresher", name: "Kaushik Kothandaraman", city: "Chennai", organization: "Velammal Engineering College", details: "B.E. CSE • Final Year", purpose: "Fresher Full-Time Job", availDate: "Immediate", skills: "Full-Stack Web Dev, Node.js, Python, SQL", recommended: true, resumeSummary: "Built NextStep India job & internship portal with UPI integration and REST APIs." },
+      { id: "CAND-102", targetCompanyId: "COMP-04", category: "College Student / Fresher", name: "Suman", city: "Chennai", organization: "Velammal Engineering College", details: "B.Tech IT • Final Year", purpose: "College Internship", availDate: "2026-12-20", skills: "React.js, HTML5, CSS3, JavaScript", recommended: true, resumeSummary: "Designed responsive web dashboards and frontend interfaces. Seeking paid internship." },
+      { id: "CAND-103", targetCompanyId: "COMP-01", category: "College Student / Fresher", name: "Aravindhan K.", city: "Chennai", organization: "Anna University, Chennai", details: "B.E. CSE • 2026 Batch (8.6 CGPA)", purpose: "Fresher Full-Time Job", availDate: "Immediate", skills: "Python, Django, MySQL, Git", recommended: true, resumeSummary: "Built a full-stack college attendance system & e-commerce REST API." },
+      { id: "CAND-104", targetCompanyId: "COMP-07", category: "College Student / Fresher", name: "Priyadharshini M.", city: "Chennai", organization: "Loyola-ICAM College of Engineering", details: "B.E. CSE • 3rd Year", purpose: "College Internship", availDate: "2027-01-05", skills: "Java, Spring Boot, PostgreSQL", recommended: false, resumeSummary: "Strong OOP fundamentals and database design experience (300+ LeetCode)." },
+      { id: "CAND-105", targetCompanyId: "COMP-09", category: "College Student / Fresher", name: "Keerthana R.", city: "Chennai", organization: "St. Joseph's College of Engineering", details: "B.Tech AI & DS • Final Year", purpose: "College Internship", availDate: "2026-12-18", skills: "Machine Learning, Pandas, TensorFlow", recommended: true, resumeSummary: "Built Tamil-English OCR document scanner and sentiment analysis web app." },
+      { id: "CAND-106", targetCompanyId: "COMP-13", category: "College Student / Fresher", name: "Ananya Narayanan", city: "Chennai", organization: "SSN College of Engineering", details: "B.Tech IT • 3rd Year", purpose: "College Internship", availDate: "2027-01-10", skills: "Node.js, Express, MongoDB, AWS", recommended: false, resumeSummary: "Hackathon finalist. Built real-time chat and payment-integrated web apps." },
+      { id: "CAND-107", targetCompanyId: "COMP-19", category: "Experienced Employee", name: "Mohammed Farhan R.", city: "Chennai / Bengaluru", organization: "TechNova Embedded Systems", details: "IoT Firmware Engineer • 2 Years Exp", purpose: "Experienced Full-Time Role", availDate: "15 Days Notice", skills: "C, C++, Embedded IoT, Python", recommended: true, resumeSummary: "Developed smart logistics telemetry firmware using ESP32 and Python cloud APIs." },
+      { id: "CAND-108", targetCompanyId: "COMP-12", category: "Experienced Employee", name: "Vigneshwaran P.", city: "Chennai / Remote", organization: "AppCraft Digital Pvt Ltd", details: "Mobile App Developer • 1.5 Years Exp", purpose: "Experienced Full-Time Role", availDate: "Immediate", skills: "Flutter, Dart, Firebase, Android", recommended: false, resumeSummary: "Published 2 production apps on Google Play Store with push notifications." }
+    ];
+
+    let candidates = [];
+
+    function extractLinkedCompanyId(cand) {
+      if (cand.targetCompanyId) return cand.targetCompanyId;
+      const match = (cand.resumeSummary || "").match(/COMP-\d{2}/);
+      return match ? match[0] : "COMP-01";
+    }
+
+    async function loadCandidatesFromDB() {
+      try {
+        const res = await fetch("/api/candidates");
+        if (!res.ok) throw new Error("API unavailable");
+        const data = await res.json();
+        candidates = data.map((c, idx) => ({
+          ...c,
+          targetCompanyId: c.targetCompanyId || extractLinkedCompanyId(c) || fallbackCandidates[idx % fallbackCandidates.length].targetCompanyId
+        }));
+      } catch (err) {
+        candidates = [...fallbackCandidates];
+      }
+      renderCandidates();
+    }
+
+    // Open Linked Company ID inside the App Modal (Never leaves page)
+    function viewLinkedCompany(companyId) {
+      const comp = companies.find(c => c.companyId === companyId);
+      if (!comp) return;
+
+      const linkedCands = candidates.filter(c => extractLinkedCompanyId(c) === companyId);
+      const linkedNames = linkedCands.length
+        ? linkedCands.map(c => `<span class="linked-id-chip" style="margin:2px;" onclick="viewLinkedCandidate('${c.id}')">${c.id} (${c.name})</span>`).join(" ")
+        : "No direct applicants linked yet";
+
+      document.getElementById("idModalTitle").innerText = `[${comp.companyId}] ${comp.company}`;
+      document.getElementById("idModalSub").innerText = `${comp.type} • Linked Internal Company Record`;
+      document.getElementById("idModalBody").innerHTML = `
+        <strong>Role:</strong> ${comp.role}<br/>
+        <strong>Location:</strong> ${comp.location}<br/>
+        <strong>Pay / Stipend:</strong> ${comp.stipend}<br/>
+        <strong>Required Skills:</strong> ${comp.skills}<br/><br/>
+        <strong>Linked Candidate IDs Applied:</strong><br/>${linkedNames}
+      `;
+      document.getElementById("idModalActions").innerHTML = `
+        <button type="button" class="primary-btn" onclick="closeIdModal(); applyToJob('${comp.companyId}', '${comp.company}', '${comp.role}', '${comp.type}')">
+          Apply to ${comp.companyId}
+        </button>
+        <button type="button" class="tap-pay-btn" onclick="closeIdModal()">Close</button>
+      `;
+      document.getElementById("idViewerModal").style.display = "flex";
+    }
+
+    // Open Linked Candidate ID inside the App Modal (Never leaves page)
+    function viewLinkedCandidate(candId) {
+      const cand = candidates.find(c => c.id === candId);
+      if (!cand) return;
+
+      const compId = extractLinkedCompanyId(cand);
+      const comp = companies.find(c => c.companyId === compId);
+      const compLabel = comp ? `${comp.companyId} - ${comp.company}` : compId;
+
+      document.getElementById("idModalTitle").innerText = `[${cand.id}] ${cand.name}`;
+      document.getElementById("idModalSub").innerText = `${cand.category} • Linked Talent Record`;
+      document.getElementById("idModalBody").innerHTML = `
+        <strong>College / Organization:</strong> ${cand.organization} (${cand.city})<br/>
+        <strong>Profile Details:</strong> ${cand.details}<br/>
+        <strong>Applying Purpose:</strong> ${cand.purpose} (Join: ${cand.availDate})<br/>
+        <strong>Skills:</strong> ${cand.skills}<br/>
+        <strong>Summary:</strong> ${cand.resumeSummary}<br/><br/>
+        <strong>Linked Target Company ID:</strong><br/>
+        <span class="linked-company-pill" onclick="viewLinkedCompany('${compId}')">🔗 ${compLabel}</span>
+      `;
+      document.getElementById("idModalActions").innerHTML = `
+        <button type="button" class="primary-btn" onclick="viewLinkedCompany('${compId}')">
+          Inspect ${compId}
+        </button>
+        <button type="button" class="tap-pay-btn" onclick="closeIdModal()">Close</button>
+      `;
+      document.getElementById("idViewerModal").style.display = "flex";
+    }
+
+    function closeIdModal() {
+      document.getElementById("idViewerModal").style.display = "none";
+    }
+
+    function toggleProfileFields() {
+      const category = document.querySelector('input[name="applicantCategory"]:checked').value;
+      const isStudent = category === "College Student / Fresher";
+
+      document.getElementById("studentFields").style.display = isStudent ? "block" : "none";
+      document.getElementById("employeeFields").style.display = isStudent ? "none" : "block";
+      document.getElementById("eduWorkTitle").innerText = isStudent
+        ? "Education & College Details *"
+        : "Work Experience & Company Details *";
+
+      document.getElementById("collegeName").required = isStudent;
+      document.getElementById("degree").required = isStudent;
+      document.getElementById("cgpa").required = isStudent;
+
+      document.getElementById("prevCompany").required = !isStudent;
+      document.getElementById("expYears").required = !isStudent;
+      document.getElementById("noticePeriod").required = !isStudent;
+
+      document.getElementById("purpose").value = isStudent ? "College Internship" : "Experienced Full-Time Role";
+    }
+
+    function populateCompanyDropdown() {
+      const select = document.getElementById("targetCompany");
+      companies.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = `${c.companyId} - ${c.company}`;
+        opt.textContent = `[${c.companyId}] ${c.company} (${c.type})`;
+        select.appendChild(opt);
+      });
+    }
+
+    function renderJobs(filter = "All") {
+      const grid = document.getElementById("companyGrid");
+      grid.innerHTML = "";
+
+      const filtered = filter === "All" ? companies : companies.filter(c => c.type === filter);
+
+      filtered.forEach(job => {
+        const badgeClass = job.type === "Internship" ? "internship" : "fresher";
+        const linkedCount = candidates.filter(c => extractLinkedCompanyId(c) === job.companyId).length;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top-row">
+              <button type="button" class="linked-id-chip" onclick="viewLinkedCompany('${job.companyId}')" title="Click to inspect linked company ID">
+                🔗 ${job.companyId}
+              </button>
+              <span class="badge ${badgeClass}">${job.type}</span>
+            </div>
+            <h3>${job.role}</h3>
+            <div class="company-name">${job.company}</div>
+            <div class="meta">
+              Location: <strong>${job.location}</strong><br/>
+              Pay/Stipend: <strong>${job.stipend}</strong><br/>
+              Skills: <strong>${job.skills}</strong><br/>
+              Linked Profiles: <strong>${linkedCount} Candidate(s)</strong>
+            </div>
+          </div>
+          <button type="button" class="primary-btn" onclick="applyToJob('${job.companyId}', '${job.company}', '${job.role}', '${job.type}')">
+            Apply with ${job.companyId}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterCandidates(categoryFilter, btnElement) {
+      document.querySelectorAll(".cand-filter").forEach(btn => btn.classList.remove("active"));
+      if (btnElement) btnElement.classList.add("active");
+      renderCandidates(categoryFilter);
+    }
+
+    function renderCandidates(filter = "All") {
+      const grid = document.getElementById("candidateGrid");
+      grid.innerHTML = "";
+
+      const list = filter === "All" ? candidates : candidates.filter(c => c.category === filter);
+      const sorted = [...list].sort((a, b) => (b.recommended === true) - (a.recommended === true));
+
+      sorted.forEach(cand => {
+        const recTag = cand.recommended
+          ? `<span class="badge priority">Priority Recommended</span>`
+          : `<span class="badge fresher">Verified Biodata</span>`;
+
+        const catTag = cand.category === "Experienced Employee"
+          ? `<span class="badge employee">Employee</span>`
+          : `<span class="badge internship">Student/Fresher</span>`;
+
+        const compId = extractLinkedCompanyId(cand);
+        const compObj = companies.find(c => c.companyId === compId);
+        const compTitle = compObj ? `${compId} • ${compObj.company}` : compId;
+
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="card-top-row">
+              <button type="button" class="linked-id-chip" onclick="viewLinkedCandidate('${cand.id}')" title="Click to inspect candidate ID">
+                🔗 ${cand.id}
+              </button>
+              <div>${catTag} ${recTag}</div>
+            </div>
+            <h3>${cand.name}</h3>
+            <div class="company-name">${cand.organization} (${cand.city})</div>
+            <div class="meta">
+              Profile: <strong>${cand.details}</strong><br/>
+              Purpose: <strong>${cand.purpose}</strong> (Join: ${cand.availDate})<br/>
+              Skills: <strong>${cand.skills}</strong><br/>
+              <span class="linked-company-pill" onclick="viewLinkedCompany('${compId}')">🏢 Linked: ${compTitle}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function switchTab(tab) {
+      document.getElementById("jobsSection").style.display = tab === "jobs" ? "block" : "none";
+      document.getElementById("candidatesSection").style.display = tab === "candidates" ? "block" : "none";
+      document.getElementById("registerSection").style.display = tab === "register" ? "block" : "none";
+
+      document.getElementById("navJobs").classList.toggle("active", tab === "jobs");
+      document.getElementById("navCandidates").classList.toggle("active", tab === "candidates");
+      document.getElementById("navRegister").classList.toggle("active", tab === "register");
+    }
+
+    function filterJobs(type, btnElement) {
+      document.querySelectorAll("#jobsSection .filter-btn").forEach(btn => btn.classList.remove("active"));
+      if (btnElement) btnElement.classList.add("active");
+      renderJobs(type);
+    }
+
+    function applyToJob(companyId, companyName, role, type) {
+      switchTab("register");
+      document.getElementById("purpose").value = type === "Internship" ? "College Internship" : "Fresher Full-Time Job";
+      document.getElementById("targetCompany").value = `${companyId} - ${companyName}`;
+      document.getElementById("whatWant").value = `Applying for ${role} at ${companyName} (${companyId}). `;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openTapToPayModal() {
+      const studentName = document.getElementById("custName").value.trim() || "Applicant";
+      const note = `NextStep Recommendation - ${studentName}`;
+      const upiLink = `upi://pay?pa=${encodeURIComponent(MERCHANT_UPI)}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${TOTAL_PAYABLE}&cu=INR&tn=${encodeURIComponent(note)}`;
+      document.getElementById("gpayTapLink").href = upiLink;
+      document.getElementById("dynamicQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
+      document.getElementById("paymentModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("paymentModal").style.display = "none";
+    }
+
+    function handleTapClick() {
+      setTimeout(() => {
+        alert("Complete the ₹23.60 payment in GPay / your UPI app, then tap 'I Have Completed the ₹23.60 Payment' to activate your badge.");
+      }, 800);
+    }
+
+    function confirmTapPayment() {
+      document.getElementById("recActivated").value = "true";
+      document.getElementById("tapPayTriggerBtn").style.display = "none";
+      document.getElementById("recActiveStatus").style.display = "block";
+      closeModal();
+    }
+
+    async function handleStudentSubmit(e) {
+      e.preventDefault();
+      const category = document.querySelector('input[name="applicantCategory"]:checked').value;
+      const isStudent = category === "College Student / Fresher";
+      const name = document.getElementById("custName").value.trim();
+      const city = document.getElementById("cityLocation").value.trim();
+      const purpose = document.getElementById("purpose").value;
+      const availDate = document.getElementById("availDate").value;
+      const targetCompany = document.getElementById("targetCompany").value;
+      const targetCompanyId = targetCompany.split(" - ")[0] || "COMP-01";
+      const skillsList = document.getElementById("skillsList").value.trim();
+      const summary = document.getElementById("whatWant").value.trim();
+      const isRecommended = document.getElementById("recActivated").value === "true";
+
+      const org = isStudent
+        ? document.getElementById("collegeName").value.trim()
+        : document.getElementById("prevCompany").value.trim();
+
+      const details = isStudent
+        ? `${document.getElementById("degree").value.trim()} • ${document.getElementById("cgpa").value.trim()}`
+        : `${document.getElementById("expYears").value.trim()} • ${document.getElementById("noticePeriod").value.trim()}`;
+
+      const payload = {
+        id: "CAND-" + (101 + candidates.length),
+        targetCompanyId,
+        category,
+        name,
+        dob: document.getElementById("dob").value,
+        phone: document.getElementById("phone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        city,
+        organization: org,
+        details,
+        purpose,
+        availDate,
+        skills: skillsList,
+        recommended: isRecommended,
+        resumeSummary: `Target: ${targetCompany}. ${summary}`,
+        paymentAmount: isRecommended ? "23.60 INR (₹20 + GST)" : "0 INR"
+      };
+
+      try {
+        const res = await fetch("/api/candidates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          await loadCandidatesFromDB();
+        } else {
+          candidates.unshift(payload);
+          renderCandidates();
+        }
+      } catch (err) {
+        candidates.unshift(payload);
+        renderCandidates();
+      }
+
+      renderJobs();
+      const banner = document.getElementById("formSuccess");
+      banner.style.display = "block";
+      banner.innerHTML = isRecommended
+        ? `Saved with Linked ID <strong>${payload.id}</strong> (Linked to <strong>${targetCompanyId}</strong>) and <strong>Priority Recommendation Activated</strong>!`
+        : `Saved with Linked ID <strong>${payload.id}</strong> (Linked to <strong>${targetCompanyId}</strong>)!`;
+
+      document.getElementById("studentForm").reset();
+      toggleProfileFields();
+      document.getElementById("recActivated").value = "false";
+      document.getElementById("tapPayTriggerBtn").style.display = "block";
+      document.getElementById("recActiveStatus").style.display = "none";
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(err => console.log("SW error:", err));
+    }
+
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const installBtn = document.getElementById("installAppBtn");
+      installBtn.style.display = "inline-block";
+      installBtn.addEventListener("click", () => {
+        deferredPrompt.prompt();
+        deferredPrompt = null;
+        installBtn.style.display = "none";
+      });
+    });
+
+    populateCompanyDropdown();
+    loadCandidatesFromDB().then(() => renderJobs());
+  </script>
+</body>
+</html>

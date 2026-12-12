@@ -1,0 +1,12 @@
+{
+  "name": "nextstep-india-pwa",
+  "version": "1.0.0",
+  "description": "NextStep India Job & Internship Portal with Local JSON Database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
